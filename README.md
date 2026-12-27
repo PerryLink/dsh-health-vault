@@ -1,5 +1,9 @@
 # dsh-health-vault
 
+[![npm version](https://img.shields.io/npm/v/dsh-health-vault?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-health-vault)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
+[![dshfind downloads](https://dshfind.com/api/badge/PerryLink/dsh-health-vault?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-health-vault?ref=badge)
+
 简体中文 | [English](README-en.md)
 
 **面向 DeepSeek Harness 的个人与家庭历年体检报告本地趋势库：多成员独立建档、跨院检验指标同义词与单位归一化、历年变化追踪与就医前 1 页摘要导出。**
@@ -33,6 +37,11 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-health-vault'
 > 把我 2024 到 2026 年的三份体检指标录进本地健康库，统一单位后查一下空腹血糖、低密度脂蛋白和谷丙转氨酶的变化趋势，并导出一份就医前 1 页摘要。
 
 卸载请执行 `dsh plugin --profile <name> remove dsh-health-vault`。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -75,7 +84,7 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-health-vault'
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
-- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`cordis ^4.0.0`
+- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
 
