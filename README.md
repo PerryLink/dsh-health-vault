@@ -9,7 +9,7 @@
 **面向 DeepSeek Harness 的个人与家庭历年体检报告本地趋势库：多成员独立建档、跨院检验指标同义词与单位归一化、历年变化追踪与就医前 1 页摘要导出。**
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero native deps
+DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Zero native deps
 <!-- /automd:compat -->
 
 > **双轴隐私边界**：轴1 执行隔离：`Plugin Local-Only`（全部体检记录严格留存在本机，零云端同步、零第三方上报）；轴2 端到端数据边界：`Egress: Unknown (Host-Managed)`（查询出的趋势摘要会进入宿主 LLM 上下文，建议对高敏感健康数据搭配本地模型或 `dsh-mask` 使用）。
@@ -83,7 +83,7 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-health-vault'
 ## 兼容性
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**：`>=24.9.0 <25`
+- **Node.js**：`>=24.9.0 <25 || >=26.13.1`
 - **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
