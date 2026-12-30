@@ -15,8 +15,8 @@ export async function apply(ctx: Context): Promise<void> {
     path.join(process.env.DSH_HOME ?? process.cwd(), 'storages', 'dsh-health-vault')
   const passphrase = process.env.DSH_HEALTH_VAULT_PASSPHRASE
 
-  const fiber = (ctx as { fiber?: { uid?: number | null; signal?: AbortSignal } }).fiber
-  if (fiber?.signal?.aborted || fiber?.uid === null) return
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; uid?: number | null; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted || fiber?.uid === null) return
 
   const vault = new HealthVaultStore(baseDir, passphrase)
   const host = ctx as unknown as {
