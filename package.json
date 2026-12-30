@@ -1,6 +1,6 @@
 {
   "name": "dsh-health-vault",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Offline personal & family multi-year health checkup trend vault with Chinese hospital indicator synonym/unit normalization, AES-256-GCM encryption, and pre-visit brief export for DeepSeek Harness.",
   "type": "module",
   "main": "./lib/plugin/index.js",
