@@ -1,87 +1,74 @@
+<div align="center">
+
 # dsh-health-vault
 
-[简体中文](README.md) | English
+**Offline personal and family multi-year health checkup trend vault for DeepSeek Harness: per-member isolation, cross-hospital indicator synonym & unit normalization, and 1-page pre-visit brief export.**
 
-> Local-first personal health checkup vault with lab-unit normalization, multi-year trend tracking, and doctor-visit brief export (`perrylink-health-vault`).
+[简体中文](README.md) | **English** | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 
-<!-- automd:compat -->
-- **DSH Compatibility**: `>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**: `>=24.9.0 <25 || >=26.13.1`
-- **Data Flow**: Strictly local-only vault; zero health records leave your machine
-- **License**: Apache-2.0
-<!-- /automd:compat -->
+`v0.1.2` · DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `^24.22.3 || >=26.13.1` · [Apache-2.0](LICENSE) · [Market Details](docs/MARKET-en.md)
 
-## Overview
+</div>
 
-`dsh-health-vault` organizes annual physical exams and lab reports from different hospitals into a longitudinal personal health record. It normalizes inconsistent lab units and reference ranges, highlights year-over-year directional shifts, and exports concise visit briefs for medical appointments—without ever uploading sensitive health data to the cloud.
+> **Dual-Axis Privacy Boundary**: Execution isolation is `Plugin Local-Only` (all checkup records stay on disk via atomic `.tmp -> rename` writes, zero cloud sync or telemetry). End-to-end egress is `Egress: Unknown (Host-Managed)` because queried summaries enter the host LLM context; pair with local models or `dsh-mask` for sensitive health data.
+
+`dsh-health-vault` (Cordis row ID `perrylink-health-vault`) solves inconsistent lab indicator names and units across hospitals and years (such as `ALT` vs localized labels and `mmol/L` vs `mg/dL`), tracks reference-range shifts versus real drift, and exports a concise 1-page pre-visit summary with a mandatory non-medical disclaimer.
 
 ## Quick Start
 
-Install the plugin in DeepSeek Harness:
+1. Install into your DSH workspace:
 
 ```bash
-dsh plugin add dsh-health-vault
+dsh plugin --profile <name> add dsh-health-vault
 ```
 
-Or configure it in `cordis.patch.yml`:
+2. Verify `perrylink-health-vault` is mounted in your profile:
 
-```yaml
-plugins:
-  perrylink-health-vault:
-    vaultDir: ~/.dsh/health-vault
+```powershell
+dsh --profile <name> --dump-config | Select-String 'perrylink-health-vault'
 ```
 
-**First prompt to try**:
+3. Try this first prompt:
 
-> Import my 2024 and 2025 checkup results, normalize fasting glucose and lipid units, show 3-year trends for any out-of-range markers, and prepare a one-page visit brief.
+> Ingest my 2024–2026 annual checkup indicators into the local health vault, normalize units, check trends for fasting glucose, LDL, and ALT, and export a 1-page pre-visit brief.
+
+To uninstall, run `dsh plugin --profile <name> remove dsh-health-vault`.
 
 ## Core Capabilities
 
-- **Structured Checkup Ingestion**: Stores dated lab panels, reference ranges, and hospital metadata locally (`health_ingest_report`).
-- **Unit & Alias Normalization**: Harmonizes aliases and unit conversions (e.g., `mg/dL` vs `mmol/L` for glucose and cholesterol) (`health_normalize_metrics`).
-- **Longitudinal Trend Queries**: Tracks individual biomarkers across years with min/max/slope summaries (`health_query_trend`).
-- **Change & Drift Flagging**: Flags newly abnormal markers and persistent upward/downward drifts even within normal bounds (`health_flag_changes`).
-- **Doctor Visit Brief**: Generates a clean, chronological summary of flagged trends and questions for your clinician (`health_export_visit_brief`).
+- **Per-member isolation**: Manage separate longitudinal checkup archives for yourself, spouse, and parents.
+- **Cross-hospital synonym & unit normalization**: Built-in mappings and conversions for blood count, liver, kidney, lipid, glucose, and thyroid indicators while preserving raw values.
+- **Drift & reference-range detection**: Highlights out-of-range values, multi-year monotonic drift, and hospital reference-range updates.
+- **1-page pre-visit brief export**: Generates a print-friendly Markdown clinician brief with a mandatory non-medical disclaimer.
 
-## How It Works
+## Commands, Tools & UI
 
-1. Add structured lab results from annual reports via `health_ingest_report`.
-2. Normalize biomarker names and units via `health_normalize_metrics`.
-3. Inspect multi-year trajectories with `health_query_trend` and `health_flag_changes`, then export a concise appointment summary with `health_export_visit_brief`.
+Registers 5 core tools with no standalone Web UI:
 
-## Tools
-
-| Tool | Purpose | Side Effects |
+| Tool | Risk Level | Purpose |
 | --- | --- | --- |
-| `health_ingest_report` | Ingest a dated checkup report and lab panel into the local vault | Writes local vault file |
-| `health_normalize_metrics` | Standardize biomarker aliases and convert between common clinical units | Updates normalized index |
-| `health_query_trend` | Query historical values and trajectory statistics for specific biomarkers | Read-only |
-| `health_flag_changes` | Flag out-of-range values and notable year-over-year drifts | Read-only |
-| `health_export_visit_brief` | Generate a structured Markdown brief for a clinical consultation | Read-only / optional local export |
+| `health_ingest_report` | R1 (local write) | Idempotently ingest checkup indicators by member and date |
+| `health_normalize_metrics` | R1 (local write) | Normalize indicator synonyms and units (e.g., `mmol/L` ↔ `mg/dL`) |
+| `health_query_trend` | R0 (read-only) | Query multi-year values and direction for a member and metric |
+| `health_flag_changes` | R0 (read-only) | Flag out-of-range values, consecutive drift, and reference-range shifts |
+| `health_export_visit_brief` | R1 (local write) | Export a 1-page pre-visit Markdown brief with non-medical disclaimer |
 
 ## Configuration
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `vaultDir` | `string` | `~/.dsh/health-vault` | Local directory for encrypted/private health JSON records |
+No mandatory runtime configuration keys are required; the plugin mounts via `cordis.patch.yml`:
 
-## Security & Privacy Boundaries
+```yaml
+- insert:
+    - id: perrylink-health-vault
+      name: 'dsh-health-vault'
+```
 
-- **Strict Local-Only Storage**: Medical records never leave your local filesystem; zero external APIs are called.
-- **Not Medical Advice**: All outputs are informational data summaries intended to support—not replace—qualified medical professionals.
+## Security Boundaries & Compatibility
 
-## Compatibility
-
-Tested against DeepSeek Harness `0.4.0-rc.1`, `@deepseek-ai/cordis` `4.2.x`, and Node.js `24.9+`.
-
-## FAQ
-
-**Does `dsh-health-vault` diagnose diseases?**
-No. It tracks longitudinal lab numbers, highlights statistical changes against lab reference ranges, and helps you prepare better questions for your doctor.
-
-## Ecosystem
-
-Part of the **PerryLink DSH Plugin Ecosystem**. Pairs with `dsh-home-docs` for storing family insurance policies and medical document expiry reminders.
+- **Not medical advice**: Organizes personal lab history for reference only; **does not provide medical diagnosis, prescriptions, or treatment advice**. Always consult a licensed physician for abnormal results.
+- **Local-only, zero external calls**: Zero native deps, zero Docker, zero cloud upload; atomic `.tmp -> rename` writes.
+- **Interoperability**: Pair with `dsh-ingest` for local OCR of scanned PDFs and `dsh-mask` before sharing summaries.
+- **Compatibility**: DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` (compatible with `0.4.1-alpha.1` PTC default mode); Node.js `^24.22.3 || >=26.13.1`.
 
 ## Development & License
 
@@ -90,6 +77,4 @@ pnpm install
 pnpm run check
 ```
 
-Licensed under the **Apache-2.0** License.
-
-<!-- automd:footer -->
+Licensed under [Apache-2.0](LICENSE). See [docs/MARKET-en.md](docs/MARKET-en.md) and [docs/MARKET-zh.md](docs/MARKET-zh.md) for market details.

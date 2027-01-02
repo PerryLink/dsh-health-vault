@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "家庭体检趋势库",
+    "description": "面向 DeepSeek Harness 的个人与家庭历年体检报告本地趋势库：多成员独立建档、跨院指标同义词与单位归一化及就医前 1 页摘要导出。",
+    "detail": "docs/MARKET-zh.md"
+  }
+}
